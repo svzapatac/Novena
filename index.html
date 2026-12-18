@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistencia Novena</title>
+<style>
+  :root{--bg:#f6f3ee;--card:#fff;--ink:#2b2a28;--mute:#76716a;--line:#e4dfd6;--acc:#b5532a;--acc2:#2f6b4f;--blue:#2f5f8a;--pink:#b0407a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
+  header{background:var(--acc);color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
+  nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:15px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
+  nav button.on{color:var(--acc);border-color:var(--acc)}
+  main{max-width:760px;margin:0 auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+  .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+  .day{flex:0 0 auto;min-width:62px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:10px;text-align:center;cursor:pointer;font-size:12px;color:var(--mute)}
+  .day b{display:block;font-size:18px;color:var(--ink)}
+  .day.on{background:var(--acc);border-color:var(--acc);color:#fff}.day.on b{color:#fff}
+  .day.today:not(.on){border-color:var(--acc)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+  .stat{background:var(--bg);border-radius:10px;padding:8px 2px}
+  .stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mute)}
+  input,select,button.btn{font:inherit}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1}
+  button.btn{padding:10px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+  button.btn.alt{background:#e9e4da;color:var(--ink)}button.btn.red{background:#a33}
+  button.btn.sm{padding:6px 10px;font-size:13px}
+  details summary{font-weight:600;cursor:pointer;padding:2px 0}
+  .person{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+  .person:last-child{border:0}
+  .check{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:0 0 30px}
+  .person.here .check{background:var(--acc2);border-color:var(--acc2)}
+  .person.here{background:#eef6f1}
+  .name{flex:1;font-weight:600}.sub{font-size:12px;color:var(--mute);font-weight:400}
+  .tag{font-size:11px;padding:2px 7px;border-radius:99px;color:#fff}
+  .tag.M{background:var(--blue)}.tag.F{background:var(--pink)}.tag.A{background:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--mute)}td.n,th.n{text-align:center}
+  h2{font-size:16px;margin:4px 0 8px}
+  .hint{font-size:12px;color:var(--mute)}
+  .empty{padding:18px;text-align:center;color:var(--mute)}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕯️ Asistencia de la Novena</h1>
+  <p>Del 17 al 24 de diciembre</p>
+</header>
+<nav>
+  <button data-tab="asistencia" class="on">Asistencia</button>
+  <button data-tab="personas">Personas</button>
+  <button data-tab="resumen">Resumen</button>
+</nav>
+<main>
+  <section id="asistencia">
+    <div class="days" id="days"></div>
+    <div class="card"><div class="stats" id="dayStats"></div></div>
+
+    <div class="card">
+      <details id="formBox">
+        <summary id="formTitle">➕ Registrar persona nueva</summary>
+        <div style="margin-top:10px">
+          <input id="fName" placeholder="Nombre completo" autocomplete="off" style="margin-bottom:8px">
+          <div class="row">
+            <select id="fType"><option value="nino">Niño/a</option><option value="adulto">Adulto</option></select>
+            <input id="fAge" type="number" min="0" max="17" placeholder="Edad">
+          </div>
+          <div class="row" id="genderRow">
+            <select id="fGender"><option value="M">Niño (masculino)</option><option value="F">Niña (femenino)</option></select>
+          </div>
+          <div class="row">
+            <button class="btn" id="fSave">Guardar y marcar presente</button>
+            <button class="btn alt" id="fCancel">Cancelar</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <input id="search" placeholder="🔍 Buscar por nombre…" style="margin-bottom:10px" autocomplete="off">
+    <div class="card" id="list" style="padding:4px"></div>
+    <p class="hint">Toca a una persona para marcar o desmarcar su asistencia del día seleccionado.</p>
+  </section>
+
+  <section id="personas" class="hide">
+    <div class="card" id="peopleList" style="padding:4px"></div>
+  </section>
+
+  <section id="resumen" class="hide">
+    <div class="card"><h2>Por día</h2><div id="byDay"></div></div>
+    <div class="card"><h2>Por persona (novenas asistidas)</h2><div id="byPerson"></div></div>
+    <div class="card">
+      <h2>Copias de seguridad</h2>
+      <p class="hint">Los datos viven en este navegador. Descarga una copia con frecuencia y úsala para pasar los datos a otro celular.</p>
+      <div class="row"><button class="btn" id="expCsv">⬇ Resumen CSV (Excel)</button><button class="btn alt" id="expJson">⬇ Copia completa</button></div>
+      <div class="row"><button class="btn alt" id="impJson">⬆ Restaurar copia</button><button class="btn red" id="wipe">Borrar todo</button></div>
+      <input type="file" id="file" accept=".json,application/json" class="hide">
+    </div>
+  </section>
+</main>
+
+<script>
+const DAYS = ['2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-24'];
+const KEY = 'novena-asistencia-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.people && s.att) return s; }catch(e){}
+  return {people:[], att:{}};
+}
+let state = load();
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch(e){ alert('No se pudo guardar en este navegador. Descarga una copia desde Resumen.'); }
+}
+function todayKey(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+let cur = DAYS.includes(todayKey()) ? todayKey() : DAYS[0];
+let editId = null;
+
+const attOf = day => new Set(state.att[day] || []);
+const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}); };
+const kind = p => p.type === 'adulto' ? 'A' : p.gender;
+const kindLabel = p => p.type === 'adulto' ? 'Adulto' : (p.gender === 'F' ? 'Niña' : 'Niño');
+
+function counts(day){
+  const a = attOf(day), c = {M:0,F:0,A:0,ages:{}};
+  state.people.forEach(p => { if(!a.has(p.id)) return; c[kind(p)]++;
+    if(p.type==='nino' && p.age!=null){ const b = p.age<=4?'0-4':p.age<=8?'5-8':p.age<=12?'9-12':'13-17'; c.ages[b]=(c.ages[b]||0)+1; } });
+  c.total = c.M + c.F + c.A; return c;
+}
+
+function renderDays(){
+  $('days').innerHTML = DAYS.map(k => {
+    const [,,d] = k.split('-');
+    return `<div class="day ${k===cur?'on':''} ${k===todayKey()?'today':''}" data-day="${k}">${esc(dayLabel(k).split(' ')[0])}<b>${+d}</b>${counts(k).total} 👥</div>`;
+  }).join('');
+}
+function renderStats(){
+  const c = counts(cur);
+  const ages = Object.keys(c.ages).length ? `<p class="hint" style="margin:8px 0 0">Edades de los niños: ${Object.entries(c.ages).map(([b,n])=>b+' años: '+n).join(' · ')}</p>` : '';
+  $('dayStats').innerHTML = `<div class="stat"><b>${c.M}</b><span>Niños</span></div><div class="stat"><b>${c.F}</b><span>Niñas</span></div><div class="stat"><b>${c.A}</b><span>Adultos</span></div><div class="stat"><b>${c.total}</b><span>Total</span></div>`;
+  $('dayStats').insertAdjacentHTML('afterend','');
+  const old = $('ageNote'); if(old) old.remove();
+  if(ages){ const d = document.createElement('div'); d.id='ageNote'; d.innerHTML = ages; $('dayStats').parentNode.appendChild(d); }
+}
+function renderList(){
+  const q = norm($('search').value), a = attOf(cur);
+  const list = state.people.filter(p => !q || norm(p.name).includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
+  $('list').innerHTML = list.length ? list.map(p => `
+    <div class="person ${a.has(p.id)?'here':''}" data-toggle="${p.id}">
+      <div class="check">${a.has(p.id)?'✓':''}</div>
+      <div class="name">${esc(p.name)}<div class="sub">${p.type==='nino' && p.age!=null ? p.age+' años' : ''}</div></div>
+      <span class="tag ${kind(p)}">${kindLabel(p)}</span>
+    </div>`).join('') : `<div class="empty">${state.people.length ? 'Sin resultados.' : 'Aún no hay personas. Registra la primera arriba ☝️'}</div>`;
+}
+function renderPeople(){
+  const list = [...state.people].sort((x,y)=>x.name.localeCompare(y.name,'es'));
+  $('peopleList').innerHTML = list.length ? list.map(p => `
+    <div class="person" style="cursor:default">
+      <div class="name">${esc(p.name)}<div class="sub">${kindLabel(p)}${p.type==='nino'&&p.age!=null?' · '+p.age+' años':''}</div></div>
+      <button class="btn alt sm" data-edit="${p.id}">Editar</button>
+      <button class="btn red sm" data-del="${p.id}">Borrar</button>
+    </div>`).join('') : '<div class="empty">No hay personas registradas.</div>';
+}
+function personTotals(){
+  return state.people.map(p => {
+    const days = DAYS.filter(d => (state.att[d]||[]).includes(p.id));
+    return {p, days, n: days.length};
+  }).sort((a,b)=> b.n - a.n || a.p.name.localeCompare(b.p.name,'es'));
+}
+function renderSummary(){
+  let tot = {M:0,F:0,A:0,t:0};
+  $('byDay').innerHTML = `<table><tr><th>Día</th><th class="n">Niños</th><th class="n">Niñas</th><th class="n">Adultos</th><th class="n">Total</th></tr>` +
+    DAYS.map(k => { const c = counts(k); tot.M+=c.M; tot.F+=c.F; tot.A+=c.A; tot.t+=c.total;
+      return `<tr><td>${esc(dayLabel(k))}</td><td class="n">${c.M}</td><td class="n">${c.F}</td><td class="n">${c.A}</td><td class="n"><b>${c.total}</b></td></tr>`; }).join('') +
+    `<tr><td><b>Suma asistencias</b></td><td class="n"><b>${tot.M}</b></td><td class="n"><b>${tot.F}</b></td><td class="n"><b>${tot.A}</b></td><td class="n"><b>${tot.t}</b></td></tr></table>`;
+  const rows = personTotals();
+  $('byPerson').innerHTML = rows.length ? `<table><tr><th>Nombre</th><th>Tipo</th><th class="n">Novenas</th><th>Días</th></tr>` +
+    rows.map(r => `<tr><td>${esc(r.p.name)}</td><td>${kindLabel(r.p)}${r.p.type==='nino'&&r.p.age!=null?' ('+r.p.age+')':''}</td><td class="n"><b>${r.n}</b>/${DAYS.length}</td><td>${r.days.map(d=>+d.slice(8)).join(', ')||'—'}</td></tr>`).join('') + `</table>` : '<div class="empty">Sin datos todavía.</div>';
+}
+function renderAll(){ renderDays(); renderStats(); renderList(); renderPeople(); renderSummary(); }
+
+/* ---------- formulario ---------- */
+function syncForm(){ const k = $('fType').value==='nino'; $('fAge').classList.toggle('hide',!k); $('genderRow').classList.toggle('hide',!k); }
+function resetForm(){ editId=null; $('fName').value=''; $('fAge').value=''; $('fType').value='nino'; $('fGender').value='M'; $('formTitle').textContent='➕ Registrar persona nueva'; $('formBox').open=false; syncForm(); }
+$('fType').onchange = syncForm;
+$('fCancel').onclick = resetForm;
+$('fSave').onclick = () => {
+  const name = $('fName').value.trim().replace(/\s+/g,' ');
+  if(!name){ alert('Escribe el nombre.'); return; }
+  const type = $('fType').value;
+  let age = null, gender = null;
+  if(type==='nino'){
+    age = parseInt($('fAge').value,10);
+    if(isNaN(age) || age<0 || age>17){ alert('Escribe la edad del niño (0 a 17).'); return; }
+    gender = $('fGender').value;
+  }
+  if(!editId && state.people.some(p => norm(p.name)===norm(name)) && !confirm('Ya existe alguien con ese nombre. ¿Registrar otra persona igual?')) return;
+  if(editId){ Object.assign(state.people.find(p=>p.id===editId), {name,type,age,gender}); }
+  else {
+    const id = 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    state.people.push({id,name,type,age,gender});
+    (state.att[cur] = state.att[cur] || []).push(id);
+  }
+  save(); resetForm(); renderAll();
+};
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-day],[data-toggle],[data-edit],[data-del]'); if(!t) return;
+  if(t.dataset.tab){
+    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b===t));
+    ['asistencia','personas','resumen'].forEach(id => $(id).classList.toggle('hide', id!==t.dataset.tab));
+    renderAll();
+  } else if(t.dataset.day){ cur = t.dataset.day; renderAll(); }
+  else if(t.dataset.toggle){
+    const arr = state.att[cur] = state.att[cur] || [], i = arr.indexOf(t.dataset.toggle);
+    i>=0 ? arr.splice(i,1) : arr.push(t.dataset.toggle);
+    save(); renderAll();
+  } else if(t.dataset.edit){
+    const p = state.people.find(x=>x.id===t.dataset.edit); editId = p.id;
+    $('fName').value=p.name; $('fType').value=p.type; $('fAge').value=p.age??''; $('fGender').value=p.gender||'M'; syncForm();
+    $('formTitle').textContent='✏️ Editando persona'; $('formBox').open=true;
+    document.querySelector('[data-tab="asistencia"]').click(); window.scrollTo(0,0);
+  } else if(t.dataset.del){
+    const p = state.people.find(x=>x.id===t.dataset.del);
+    if(!confirm('¿Borrar a '+p.name+' y todas sus asistencias?')) return;
+    state.people = state.people.filter(x=>x.id!==p.id);
+    Object.keys(state.att).forEach(d => state.att[d] = state.att[d].filter(id=>id!==p.id));
+    save(); renderAll();
+  }
+});
+$('search').oninput = renderList;
+
+/* ---------- exportar / importar ---------- */
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const csvCell = v => '"'+String(v).replace(/"/g,'""')+'"';
+$('expCsv').onclick = () => {
+  const head = ['Nombre','Tipo','Edad',...DAYS.map(d=>'Dic '+ +d.slice(8)),'Total novenas'];
+  const lines = personTotals().map(r => [r.p.name,kindLabel(r.p),r.p.age??'',...DAYS.map(d=>r.days.includes(d)?1:0),r.n].map(csvCell).join(','));
+  download('asistencia-novena.csv','\ufeff'+[head.map(csvCell).join(','),...lines].join('\n'),'text/csv;charset=utf-8');
+};
+$('expJson').onclick = () => download('copia-novena-'+todayKey()+'.json', JSON.stringify(state), 'application/json');
+$('impJson').onclick = () => $('file').click();
+$('file').onchange = ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { try{
+    const s = JSON.parse(r.result); if(!Array.isArray(s.people) || typeof s.att!=='object') throw 0;
+    if(!confirm('Esto reemplazará los datos actuales de este navegador. ¿Continuar?')) return;
+    state = s; save(); renderAll();
+  }catch(e){ alert('El archivo no es una copia válida.'); } };
+  r.readAsText(f); ev.target.value='';
+};
+$('wipe').onclick = () => {
+  if(!confirm('¿Borrar TODOS los datos de este navegador? No se puede deshacer.')) return;
+  if(!confirm('Última confirmación: se borrarán todas las personas y asistencias.')) return;
+  state = {people:[],att:{}}; save(); renderAll();
+};
+
+syncForm(); renderAll();
+</script>
+</body>
+</html>
