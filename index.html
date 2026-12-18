@@ -213,7 +213,9 @@ $('changeDay').onclick = () => $('dayChips').classList.toggle('hide');
 $('dayChips').onclick = e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.day; $('dayChips').classList.add('hide'); renderAll(); };
 $('search').oninput = renderList;
 
+const cargados = importFromHash();
 renderAll();
+if(cargados !== null) toast(cargados < 0 ? 'No se pudo leer el enlace de carga' : '✓ Lista cargada: '+plural(cargados,'niño nuevo','niños nuevos'));
 </script>
 </body>
 </html>

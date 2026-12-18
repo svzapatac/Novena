@@ -69,3 +69,38 @@ function addLights(){
   el.innerHTML = '<span></span>'.repeat(40);
 }
 document.addEventListener('DOMContentLoaded', addLights);
+
+/* Suma niños y asistencias de otro registro sin borrar lo que ya hay. Si apply es false, solo cuenta. */
+function mergeData(s, apply){
+  const byName = new Map(kids().map(p => [norm(p.name), p.id])), used = new Set(state.people.map(p=>p.id));
+  const map = {}, nuevos = [];
+  s.people.forEach(p => {
+    if(p.type === 'adulto') return;
+    const k = norm(p.name);
+    if(byName.has(k)){ map[p.id] = byName.get(k); return; }
+    const id = used.has(p.id) ? 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) : p.id;
+    used.add(id); map[p.id] = id; byName.set(k,id); nuevos.push({...p, id});
+  });
+  if(apply){
+    state.people.push(...nuevos);
+    DAYS.forEach(d => {
+      const arr = state.att[d] = state.att[d] || [];
+      (s.att[d] || []).forEach(id => { const m = map[id]; if(m && !arr.includes(m)) arr.push(m); });
+    });
+    saveState();
+  }
+  return nuevos.length;
+}
+/* Enlace de carga: ...#cargar=<base64url de {d:"2026-12-17",p:[[nombre,edad,"M"|"F"],...]}> */
+function importFromHash(){
+  const m = location.hash.match(/^#cargar=([\w-]+)$/); if(!m) return null;
+  try{
+    let b = m[1].replace(/-/g,'+').replace(/_/g,'/'); while(b.length % 4) b += '=';
+    const bytes = Uint8Array.from(atob(b), ch => ch.charCodeAt(0));
+    const o = JSON.parse(new TextDecoder().decode(bytes));
+    const people = o.p.map((x,i) => ({id:'c'+Date.now().toString(36)+i, name:x[0], type:'nino', age:x[1], gender:x[2]}));
+    const n = mergeData({people, att:{[o.d]: people.map(p=>p.id)}}, true);
+    history.replaceState(null, '', location.pathname + location.search);
+    return n;
+  }catch(e){ return -1; }
+}
