@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultados de la Novena</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .top3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .top3 div{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+  .top3 b{display:block;font-size:30px;color:var(--green);line-height:1.1}
+  .top3 span{font-size:13px;color:var(--mute)}
+  details.day{border:2px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fff}
+  details.day.today{border-color:var(--red)}
+  details.day summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer}
+  details.day summary::-webkit-details-marker{display:none}
+  .dl{flex:0 0 96px;font-weight:700;font-size:15px}
+  .dl em{display:block;font-style:normal;font-size:12px;color:var(--red)}
+  .bar{flex:1;height:18px;background:#f3ead9;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:99px;min-width:0}
+  .num{flex:0 0 36px;text-align:right;font-weight:800;font-size:22px;color:var(--red)}
+  .dbody{padding:0 12px 12px;border-top:1px dashed var(--line)}
+  .c3{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .c3 span{padding:6px 12px;border-radius:99px;font-weight:700;font-size:15px}
+  .c3 .M{background:#dcebf8;color:#1f4f7a}.c3 .F{background:#fbe0ee;color:#9a2f68}.c3 .A{background:#eee4d2;color:#5b4a37}
+  .dbody ol{margin:8px 0 0;padding-left:24px;font-size:16px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chips button{padding:9px 14px;border:2px solid var(--line);background:#fff;border-radius:99px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+  .pr{padding:12px 0;border-bottom:1px solid var(--line)}
+  .pr:last-child{border:0}
+  .pt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .pt b{font-size:18px;overflow-wrap:anywhere}
+  .pt .n{font-weight:800;color:var(--red);white-space:nowrap}
+  .pr small{color:var(--mute)}
+  .dots{display:flex;gap:5px;margin-top:6px}
+  .dots i{flex:1;max-width:30px;height:24px;border-radius:50%;border:2px solid var(--line);font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--mute);aspect-ratio:1;height:auto}
+  .dots i.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btns .big{flex:1 1 45%;margin:0;font-size:16px;padding:13px}
+  details.tools summary{cursor:pointer;font-weight:800;color:var(--red);font-size:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎄 Novena de Aguinaldos</h1>
+  <p>Resultados de la asistencia</p>
+  <div class="topnav"><a href="index.html">📝 Registrar</a><a class="on" href="resultados.html">📊 Resultados</a></div>
+</header>
+<div class="lights"></div>
+
+<main>
+  <div class="top3">
+    <div><b id="sTotal">0</b><span>asistencias en total</span></div>
+    <div><b id="sPeople">0</b><span>personas distintas</span></div>
+    <div><b id="sBest">–</b><span id="sBestL">noche con más gente</span></div>
+  </div>
+
+  <div class="card">
+    <h2>🌙 Cuánta gente vino cada noche</h2>
+    <p class="hint" style="margin-top:0">Toque una noche para ver quiénes vinieron.</p>
+    <div id="days"></div>
+  </div>
+
+  <div class="card">
+    <h2>⭐ A cuántas novenas ha venido cada uno</h2>
+    <input class="text" id="search" placeholder="🔍 Buscar por nombre…" autocomplete="off">
+    <div class="chips" id="chips">
+      <button data-f="all" class="on">Todos</button>
+      <button data-f="M">👦 Niños</button>
+      <button data-f="F">👧 Niñas</button>
+      <button data-f="A">🧑 Adultos</button>
+    </div>
+    <div id="people"></div>
+    <p class="hint">Los círculos verdes son las noches en que vino (17 al 24). La ⭐ es para quien no ha faltado a ninguna.</p>
+  </div>
+
+  <div class="card">
+    <details class="tools">
+      <summary>💾 Descargar y copias de seguridad</summary>
+      <p class="hint">Los datos quedan guardados en el celular donde se registra. Para verlos en otro aparato, descargue la copia allá y restáurela aquí.</p>
+      <div class="btns">
+        <button class="big green" id="expCsv">⬇ Tabla para Excel</button>
+        <button class="big plain" id="expJson">⬇ Copia de seguridad</button>
+        <button class="big plain" id="impJson">⬆ Restaurar copia</button>
+        <button class="big red" id="wipe">🗑 Borrar todo</button>
+      </div>
+      <input type="file" id="file" accept=".json,application/json" class="hide">
+    </details>
+  </div>
+</main>
+
+<script src="comun.js"></script>
+<script>
+let filter = 'all';
+
+function renderTop(){
+  const sums = DAYS.map(d => counts(d).total), max = Math.max(...sums);
+  $('sTotal').textContent = sums.reduce((a,b)=>a+b,0);
+  $('sPeople').textContent = personTotals().filter(r=>r.n>0).length;
+  if(max > 0){
+    $('sBest').textContent = max;
+    $('sBestL').textContent = 'máximo en una noche (' + dayLabel(DAYS[sums.indexOf(max)]) + ')';
+  } else { $('sBest').textContent = '–'; $('sBestL').textContent = 'noche con más gente'; }
+}
+function renderDays(){
+  const today = todayKey(), max = Math.max(1, ...DAYS.map(d => counts(d).total));
+  $('days').innerHTML = DAYS.map(k => {
+    const c = counts(k), a = attOf(k);
+    const who = state.people.filter(p => a.has(p.id)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
+    const ages = AGE_BANDS.filter(b => c.ages[b]).map(b => `${b} años: ${c.ages[b]}`).join(' · ');
+    return `<details class="day ${k===today?'today':''}">
+      <summary><span class="dl">${esc(dayLabel(k))}${k===today?'<em>hoy</em>':''}</span><span class="bar"><i style="width:${c.total/max*100}%"></i></span><span class="num">${c.total}</span></summary>
+      <div class="dbody">
+        <div class="c3"><span class="M">👦 ${plural(c.M,'niño','niños')}</span><span class="F">👧 ${plural(c.F,'niña','niñas')}</span><span class="A">🧑 ${plural(c.A,'adulto','adultos')}</span></div>
+        ${ages ? `<p class="hint" style="margin:0 0 6px">Edades de los niños → ${esc(ages)}</p>` : ''}
+        ${who.length ? '<ol>'+who.map(p=>`<li>${esc(p.name)} <small class="hint">${esc(personSub(p))}</small></li>`).join('')+'</ol>' : '<p class="hint">Nadie registrado esta noche.</p>'}
+      </div></details>`;
+  }).join('');
+}
+function renderPeople(){
+  const q = norm($('search').value), today = todayKey();
+  const passed = DAYS.filter(d => d <= today).length;
+  const rows = personTotals().filter(r => (filter==='all' || kind(r.p)===filter) && (!q || norm(r.p.name).includes(q)));
+  $('people').innerHTML = rows.length ? rows.map(r => `
+    <div class="pr">
+      <div class="pt"><b>${r.p.name ? esc(r.p.name) : ''} ${passed>0 && r.n===passed ? '⭐' : ''}</b><span class="n">${r.n} de ${DAYS.length}</span></div>
+      <small>${kindIcon(r.p)} ${esc(personSub(r.p))}</small>
+      <div class="dots">${DAYS.map(d => `<i class="${r.days.includes(d)?'on':''}" title="${esc(dayLabel(d))}">${+d.slice(8)}</i>`).join('')}</div>
+    </div>`).join('') : '<div class="empty">No hay personas para mostrar.</div>';
+}
+function render(){ renderTop(); renderDays(); renderPeople(); }
+
+$('chips').onclick = e => { const b = e.target.closest('button'); if(!b) return; filter = b.dataset.f; document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on', x===b)); renderPeople(); };
+$('search').oninput = renderPeople;
+$('expCsv').onclick = exportCsv;
+$('expJson').onclick = exportJson;
+$('impJson').onclick = () => $('file').click();
+$('file').onchange = ev => {
+  const f = ev.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { try{
+    const s = JSON.parse(r.result); if(!Array.isArray(s.people) || typeof s.att!=='object') throw 0;
+    if(!confirm('Esto reemplaza los datos que hay ahora en este aparato. ¿Continuar?')) return;
+    state = s; saveState(); last = localStorage.getItem(KEY); render();
+  }catch(e){ alert('Ese archivo no es una copia válida.'); } };
+  r.readAsText(f); ev.target.value = '';
+};
+$('wipe').onclick = () => {
+  if(!confirm('¿Borrar TODO el registro de este aparato? No se puede deshacer.')) return;
+  if(!confirm('Última pregunta: se borrarán todas las personas y asistencias. ¿Seguro?')) return;
+  state = {people:[],att:{}}; saveState(); last = localStorage.getItem(KEY); render();
+};
+
+/* se actualiza solo si alguien registra desde otra pestaña del mismo aparato */
+let last = localStorage.getItem(KEY);
+setInterval(() => { try{ const now = localStorage.getItem(KEY); if(now !== last){ last = now; state = loadState(); render(); } }catch(e){} }, 2000);
+
+render();
+</script>
+</body>
+</html>

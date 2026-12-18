@@ -3,276 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Asistencia Novena</title>
+<title>Registro de la Novena</title>
+<link rel="stylesheet" href="estilo.css">
 <style>
-  :root{--bg:#f6f3ee;--card:#fff;--ink:#2b2a28;--mute:#76716a;--line:#e4dfd6;--acc:#b5532a;--acc2:#2f6b4f;--blue:#2f5f8a;--pink:#b0407a}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:16px}
-  header{background:var(--acc);color:#fff;padding:14px 16px}
-  header h1{margin:0;font-size:20px}
-  header p{margin:2px 0 0;font-size:13px;opacity:.9}
-  nav{display:flex;position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:5}
-  nav button{flex:1;padding:12px 4px;border:0;background:none;font-size:15px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}
-  nav button.on{color:var(--acc);border-color:var(--acc)}
-  main{max-width:760px;margin:0 auto;padding:12px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
-  .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-  .day{flex:0 0 auto;min-width:62px;padding:8px 6px;border:1px solid var(--line);background:var(--card);border-radius:10px;text-align:center;cursor:pointer;font-size:12px;color:var(--mute)}
-  .day b{display:block;font-size:18px;color:var(--ink)}
-  .day.on{background:var(--acc);border-color:var(--acc);color:#fff}.day.on b{color:#fff}
-  .day.today:not(.on){border-color:var(--acc)}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-  .stat{background:var(--bg);border-radius:10px;padding:8px 2px}
-  .stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--mute)}
-  input,select,button.btn{font:inherit}
-  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
-  .row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1}
-  button.btn{padding:10px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
-  button.btn.alt{background:#e9e4da;color:var(--ink)}button.btn.red{background:#a33}
-  button.btn.sm{padding:6px 10px;font-size:13px}
-  details summary{font-weight:600;cursor:pointer;padding:2px 0}
-  .person{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
-  .person:last-child{border:0}
-  .check{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:0 0 30px}
-  .person.here .check{background:var(--acc2);border-color:var(--acc2)}
-  .person.here{background:#eef6f1}
-  .name{flex:1;font-weight:600}.sub{font-size:12px;color:var(--mute);font-weight:400}
-  .tag{font-size:11px;padding:2px 7px;border-radius:99px;color:#fff}
-  .tag.M{background:var(--blue)}.tag.F{background:var(--pink)}.tag.A{background:var(--mute)}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}
-  th{font-size:12px;color:var(--mute)}td.n,th.n{text-align:center}
-  h2{font-size:16px;margin:4px 0 8px}
-  .hint{font-size:12px;color:var(--mute)}
-  .empty{padding:18px;text-align:center;color:var(--mute)}
-  .hide{display:none}
+  .today{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .today b{font-size:19px}
+  .today small{display:block;color:var(--mute);font-size:14px}
+  .change{border:2px solid var(--green);color:var(--green);background:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+  .daychips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .daychips button{flex:1 0 22%;padding:10px 4px;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+  .daychips button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+  .count{text-align:center;background:var(--mint);border-color:#bfe0c9}
+  .count .n{font-size:44px;font-weight:800;color:var(--green);line-height:1}
+  .count p{margin:4px 0 0}
+  .person{display:flex;align-items:center;gap:10px;padding:12px;border:2px solid var(--line);background:#fff;border-radius:14px;margin-bottom:10px;cursor:pointer;user-select:none}
+  .person.here{background:var(--mint);border-color:var(--green2)}
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:19px;overflow-wrap:anywhere}
+  .who small{color:var(--mute);font-size:15px}
+  .pen{border:0;background:none;font-size:20px;padding:8px;cursor:pointer}
+  .status{flex:0 0 auto;min-width:92px;text-align:center;padding:12px 8px;border-radius:12px;font-weight:800;font-size:16px;border:2px solid var(--red);color:var(--red);background:#fff}
+  .person.here .status{background:var(--green);border-color:var(--green);color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(30,10,10,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{background:var(--cream);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px}
+  .sheet label{display:block;font-weight:800;margin:16px 0 8px;color:var(--red)}
+  .sheet h2{margin:0}
+  .choices{display:flex;gap:8px}
+  .choices button{flex:1;padding:14px 4px;border:3px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+  .choices button span{display:block;font-size:30px}
+  .choices button.sel{border-color:var(--green);background:var(--mint);color:var(--green)}
+  .ages{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .ages button{padding:12px 0;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+  .ages button.sel{background:var(--green);border-color:var(--green);color:#fff}
+  .err{color:var(--red);font-weight:700;min-height:22px;margin:12px 0 6px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:30;max-width:90%;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  #toast.show{opacity:1}
 </style>
 </head>
 <body>
 <header>
-  <h1>🕯️ Asistencia de la Novena</h1>
-  <p>Del 17 al 24 de diciembre</p>
+  <h1>🎄 Novena de Aguinaldos</h1>
+  <p>Registro de asistencia</p>
+  <div class="topnav"><a class="on" href="index.html">📝 Registrar</a><a href="resultados.html">📊 Resultados</a></div>
 </header>
-<nav>
-  <button data-tab="asistencia" class="on">Asistencia</button>
-  <button data-tab="personas">Personas</button>
-  <button data-tab="resumen">Resumen</button>
-</nav>
+<div class="lights"></div>
+
 <main>
-  <section id="asistencia">
-    <div class="days" id="days"></div>
-    <div class="card"><div class="stats" id="dayStats"></div></div>
-
-    <div class="card">
-      <details id="formBox">
-        <summary id="formTitle">➕ Registrar persona nueva</summary>
-        <div style="margin-top:10px">
-          <input id="fName" placeholder="Nombre completo" autocomplete="off" style="margin-bottom:8px">
-          <div class="row">
-            <select id="fType"><option value="nino">Niño/a</option><option value="adulto">Adulto</option></select>
-            <input id="fAge" type="number" min="0" max="17" placeholder="Edad">
-          </div>
-          <div class="row" id="genderRow">
-            <select id="fGender"><option value="M">Niño (masculino)</option><option value="F">Niña (femenino)</option></select>
-          </div>
-          <div class="row">
-            <button class="btn" id="fSave">Guardar y marcar presente</button>
-            <button class="btn alt" id="fCancel">Cancelar</button>
-          </div>
-        </div>
-      </details>
+  <div class="card">
+    <div class="today">
+      <div><small>Estamos registrando la novena del</small><b id="dayName"></b></div>
+      <button class="change" id="changeDay">Cambiar día</button>
     </div>
+    <div class="daychips hide" id="dayChips"></div>
+  </div>
 
-    <input id="search" placeholder="🔍 Buscar por nombre…" style="margin-bottom:10px" autocomplete="off">
-    <div class="card" id="list" style="padding:4px"></div>
-    <p class="hint">Toca a una persona para marcar o desmarcar su asistencia del día seleccionado.</p>
-  </section>
+  <div class="card count" id="count"></div>
 
-  <section id="personas" class="hide">
-    <div class="card" id="peopleList" style="padding:4px"></div>
-  </section>
+  <button class="big green" id="newBtn" style="margin-bottom:14px">➕ Persona nueva (primera vez)</button>
 
-  <section id="resumen" class="hide">
-    <div class="card"><h2>Por día</h2><div id="byDay"></div></div>
-    <div class="card"><h2>Por persona (novenas asistidas)</h2><div id="byPerson"></div></div>
-    <div class="card">
-      <h2>Copias de seguridad</h2>
-      <p class="hint">Los datos viven en este navegador. Descarga una copia con frecuencia y úsala para pasar los datos a otro celular.</p>
-      <div class="row"><button class="btn" id="expCsv">⬇ Resumen CSV (Excel)</button><button class="btn alt" id="expJson">⬇ Copia completa</button></div>
-      <div class="row"><button class="btn alt" id="impJson">⬆ Restaurar copia</button><button class="btn red" id="wipe">Borrar todo</button></div>
-      <input type="file" id="file" accept=".json,application/json" class="hide">
-    </div>
-  </section>
+  <input class="text" id="search" placeholder="🔍 Buscar por nombre…" autocomplete="off" style="margin-bottom:12px">
+  <p class="hint" style="margin:0 0 10px">Si la persona ya vino antes, búsquela y toque su nombre para marcar que llegó. Si se equivoca, vuelva a tocarla.</p>
+  <div id="list"></div>
 </main>
 
+<div class="modal hide" id="modal">
+  <div class="sheet">
+    <h2 id="mTitle">Persona nueva</h2>
+    <label for="mName">1. Nombre completo</label>
+    <input class="text" id="mName" placeholder="Ej: María Pérez" autocomplete="off">
+    <label>2. ¿Quién es?</label>
+    <div class="choices" id="mKind">
+      <button data-kind="M"><span>👦</span>Niño</button>
+      <button data-kind="F"><span>👧</span>Niña</button>
+      <button data-kind="A"><span>🧑</span>Adulto</button>
+    </div>
+    <div id="ageBox">
+      <label>3. ¿Cuántos años tiene?</label>
+      <div class="ages" id="mAges"></div>
+    </div>
+    <p class="err" id="mErr"></p>
+    <button class="big green" id="mSave">✓ Guardar</button>
+    <button class="big plain" id="mCancel">Cancelar</button>
+    <div style="text-align:center"><button class="link red hide" id="mDel">🗑 Borrar a esta persona</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="comun.js"></script>
 <script>
-const DAYS = ['2026-12-17','2026-12-18','2026-12-19','2026-12-20','2026-12-21','2026-12-22','2026-12-23','2026-12-24'];
-const KEY = 'novena-asistencia-v1';
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-
-function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.people && s.att) return s; }catch(e){}
-  return {people:[], att:{}};
-}
-let state = load();
-function save(){
-  try{ localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch(e){ alert('No se pudo guardar en este navegador. Descarga una copia desde Resumen.'); }
-}
-function todayKey(){
-  const d = new Date(), p = n => String(n).padStart(2,'0');
-  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
-}
 let cur = DAYS.includes(todayKey()) ? todayKey() : DAYS[0];
-let editId = null;
+let form = {id:null, kind:null, age:null, dupOk:false};
 
-const attOf = day => new Set(state.att[day] || []);
-const dayLabel = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}); };
-const kind = p => p.type === 'adulto' ? 'A' : p.gender;
-const kindLabel = p => p.type === 'adulto' ? 'Adulto' : (p.gender === 'F' ? 'Niña' : 'Niño');
-
-function counts(day){
-  const a = attOf(day), c = {M:0,F:0,A:0,ages:{}};
-  state.people.forEach(p => { if(!a.has(p.id)) return; c[kind(p)]++;
-    if(p.type==='nino' && p.age!=null){ const b = p.age<=4?'0-4':p.age<=8?'5-8':p.age<=12?'9-12':'13-17'; c.ages[b]=(c.ages[b]||0)+1; } });
-  c.total = c.M + c.F + c.A; return c;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200);
 }
 
-function renderDays(){
-  $('days').innerHTML = DAYS.map(k => {
-    const [,,d] = k.split('-');
-    return `<div class="day ${k===cur?'on':''} ${k===todayKey()?'today':''}" data-day="${k}">${esc(dayLabel(k).split(' ')[0])}<b>${+d}</b>${counts(k).total} 👥</div>`;
-  }).join('');
+function renderDay(){
+  $('dayName').textContent = dayLabel(cur, true) + (cur===todayKey() ? ' (hoy)' : '');
+  $('dayChips').innerHTML = DAYS.map(k => `<button data-day="${k}" class="${k===cur?'on':''}">${esc(dayLabel(k))}</button>`).join('');
 }
-function renderStats(){
+function renderCount(){
   const c = counts(cur);
-  const ages = Object.keys(c.ages).length ? `<p class="hint" style="margin:8px 0 0">Edades de los niños: ${Object.entries(c.ages).map(([b,n])=>b+' años: '+n).join(' · ')}</p>` : '';
-  $('dayStats').innerHTML = `<div class="stat"><b>${c.M}</b><span>Niños</span></div><div class="stat"><b>${c.F}</b><span>Niñas</span></div><div class="stat"><b>${c.A}</b><span>Adultos</span></div><div class="stat"><b>${c.total}</b><span>Total</span></div>`;
-  $('dayStats').insertAdjacentHTML('afterend','');
-  const old = $('ageNote'); if(old) old.remove();
-  if(ages){ const d = document.createElement('div'); d.id='ageNote'; d.innerHTML = ages; $('dayStats').parentNode.appendChild(d); }
+  $('count').innerHTML = c.total === 0
+    ? '<p><b>Todavía no ha llegado nadie</b></p>'
+    : `<div class="n">${c.total}</div><p>${c.total===1?'persona ha llegado':'personas han llegado'}</p><p class="hint">${plural(c.M,'niño','niños')} · ${plural(c.F,'niña','niñas')} · ${plural(c.A,'adulto','adultos')}</p>`;
 }
 function renderList(){
   const q = norm($('search').value), a = attOf(cur);
   const list = state.people.filter(p => !q || norm(p.name).includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
   $('list').innerHTML = list.length ? list.map(p => `
     <div class="person ${a.has(p.id)?'here':''}" data-toggle="${p.id}">
-      <div class="check">${a.has(p.id)?'✓':''}</div>
-      <div class="name">${esc(p.name)}<div class="sub">${p.type==='nino' && p.age!=null ? p.age+' años' : ''}</div></div>
-      <span class="tag ${kind(p)}">${kindLabel(p)}</span>
-    </div>`).join('') : `<div class="empty">${state.people.length ? 'Sin resultados.' : 'Aún no hay personas. Registra la primera arriba ☝️'}</div>`;
+      <div class="who"><b>${esc(p.name)}</b><small>${kindIcon(p)} ${esc(personSub(p))}</small></div>
+      <button class="pen" data-edit="${p.id}" aria-label="Corregir datos">✏️</button>
+      <div class="status">${a.has(p.id)?'✓ Llegó':'Marcar'}</div>
+    </div>`).join('')
+    : `<div class="empty">${state.people.length ? 'No encontramos ese nombre.<br>Toque “Persona nueva” para registrarla.' : 'Todavía no hay nadie registrado.<br>Toque “Persona nueva” para empezar.'}</div>`;
 }
-function renderPeople(){
-  const list = [...state.people].sort((x,y)=>x.name.localeCompare(y.name,'es'));
-  $('peopleList').innerHTML = list.length ? list.map(p => `
-    <div class="person" style="cursor:default">
-      <div class="name">${esc(p.name)}<div class="sub">${kindLabel(p)}${p.type==='nino'&&p.age!=null?' · '+p.age+' años':''}</div></div>
-      <button class="btn alt sm" data-edit="${p.id}">Editar</button>
-      <button class="btn red sm" data-del="${p.id}">Borrar</button>
-    </div>`).join('') : '<div class="empty">No hay personas registradas.</div>';
-}
-function personTotals(){
-  return state.people.map(p => {
-    const days = DAYS.filter(d => (state.att[d]||[]).includes(p.id));
-    return {p, days, n: days.length};
-  }).sort((a,b)=> b.n - a.n || a.p.name.localeCompare(b.p.name,'es'));
-}
-function renderSummary(){
-  let tot = {M:0,F:0,A:0,t:0};
-  $('byDay').innerHTML = `<table><tr><th>Día</th><th class="n">Niños</th><th class="n">Niñas</th><th class="n">Adultos</th><th class="n">Total</th></tr>` +
-    DAYS.map(k => { const c = counts(k); tot.M+=c.M; tot.F+=c.F; tot.A+=c.A; tot.t+=c.total;
-      return `<tr><td>${esc(dayLabel(k))}</td><td class="n">${c.M}</td><td class="n">${c.F}</td><td class="n">${c.A}</td><td class="n"><b>${c.total}</b></td></tr>`; }).join('') +
-    `<tr><td><b>Suma asistencias</b></td><td class="n"><b>${tot.M}</b></td><td class="n"><b>${tot.F}</b></td><td class="n"><b>${tot.A}</b></td><td class="n"><b>${tot.t}</b></td></tr></table>`;
-  const rows = personTotals();
-  $('byPerson').innerHTML = rows.length ? `<table><tr><th>Nombre</th><th>Tipo</th><th class="n">Novenas</th><th>Días</th></tr>` +
-    rows.map(r => `<tr><td>${esc(r.p.name)}</td><td>${kindLabel(r.p)}${r.p.type==='nino'&&r.p.age!=null?' ('+r.p.age+')':''}</td><td class="n"><b>${r.n}</b>/${DAYS.length}</td><td>${r.days.map(d=>+d.slice(8)).join(', ')||'—'}</td></tr>`).join('') + `</table>` : '<div class="empty">Sin datos todavía.</div>';
-}
-function renderAll(){ renderDays(); renderStats(); renderList(); renderPeople(); renderSummary(); }
+function renderAll(){ renderDay(); renderCount(); renderList(); }
 
-/* ---------- formulario ---------- */
-function syncForm(){ const k = $('fType').value==='nino'; $('fAge').classList.toggle('hide',!k); $('genderRow').classList.toggle('hide',!k); }
-function resetForm(){ editId=null; $('fName').value=''; $('fAge').value=''; $('fType').value='nino'; $('fGender').value='M'; $('formTitle').textContent='➕ Registrar persona nueva'; $('formBox').open=false; syncForm(); }
-$('fType').onchange = syncForm;
-$('fCancel').onclick = resetForm;
-$('fSave').onclick = () => {
-  const name = $('fName').value.trim().replace(/\s+/g,' ');
-  if(!name){ alert('Escribe el nombre.'); return; }
-  const type = $('fType').value;
-  let age = null, gender = null;
-  if(type==='nino'){
-    age = parseInt($('fAge').value,10);
-    if(isNaN(age) || age<0 || age>17){ alert('Escribe la edad del niño (0 a 17).'); return; }
-    gender = $('fGender').value;
+/* ---------- ventana de persona ---------- */
+function renderForm(){
+  document.querySelectorAll('#mKind button').forEach(b => b.classList.toggle('sel', b.dataset.kind === form.kind));
+  $('ageBox').classList.toggle('hide', !(form.kind==='M' || form.kind==='F'));
+  $('mAges').innerHTML = Array.from({length:18},(_,i)=>`<button data-age="${i}" class="${form.age===i?'sel':''}">${i}</button>`).join('');
+}
+function openForm(p){
+  form = {id: p?p.id:null, kind: p?kind(p):null, age: p&&p.age!=null?p.age:null, dupOk:false};
+  $('mTitle').textContent = p ? 'Corregir datos' : 'Persona nueva';
+  $('mName').value = p ? p.name : '';
+  $('mErr').textContent = '';
+  $('mSave').textContent = p ? '✓ Guardar cambios' : '✓ Guardar y marcar que llegó';
+  $('mDel').classList.toggle('hide', !p);
+  renderForm();
+  $('modal').classList.remove('hide');
+  if(!p) setTimeout(()=>$('mName').focus(), 50);
+}
+function closeForm(){ $('modal').classList.add('hide'); }
+
+$('newBtn').onclick = () => openForm(null);
+$('mCancel').onclick = closeForm;
+$('mKind').onclick = e => { const b = e.target.closest('button'); if(!b) return; form.kind = b.dataset.kind; if(form.kind==='A') form.age = null; $('mErr').textContent=''; renderForm(); };
+$('mAges').onclick = e => { const b = e.target.closest('button'); if(!b) return; form.age = +b.dataset.age; $('mErr').textContent=''; renderForm(); };
+$('mSave').onclick = () => {
+  const name = $('mName').value.trim().replace(/\s+/g,' ');
+  const err = m => { $('mErr').textContent = m; };
+  if(!name) return err('Falta escribir el nombre.');
+  if(!form.kind) return err('Falta elegir: niño, niña o adulto.');
+  const isKid = form.kind !== 'A';
+  if(isKid && form.age == null) return err('Falta elegir la edad.');
+  if(!form.id && !form.dupOk && state.people.some(p => norm(p.name) === norm(name))){
+    form.dupOk = true;
+    return err('Ya hay alguien con ese nombre. Si es otra persona, toque Guardar otra vez.');
   }
-  if(!editId && state.people.some(p => norm(p.name)===norm(name)) && !confirm('Ya existe alguien con ese nombre. ¿Registrar otra persona igual?')) return;
-  if(editId){ Object.assign(state.people.find(p=>p.id===editId), {name,type,age,gender}); }
-  else {
+  const data = {name, type: isKid?'nino':'adulto', gender: isKid?form.kind:null, age: isKid?form.age:null};
+  if(form.id){
+    Object.assign(state.people.find(p=>p.id===form.id), data);
+    toast('✓ Datos corregidos');
+  } else {
     const id = 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-    state.people.push({id,name,type,age,gender});
+    state.people.push({id, ...data});
     (state.att[cur] = state.att[cur] || []).push(id);
+    toast('✓ '+name+' quedó registrado(a)');
   }
-  save(); resetForm(); renderAll();
+  if(saveState()){ closeForm(); renderAll(); }
+};
+$('mDel').onclick = () => {
+  const p = state.people.find(x=>x.id===form.id); if(!p) return;
+  if(!confirm('¿Seguro que quiere borrar a '+p.name+'? Se borra también su asistencia a todas las novenas.')) return;
+  state.people = state.people.filter(x=>x.id!==p.id);
+  Object.keys(state.att).forEach(d => state.att[d] = state.att[d].filter(id=>id!==p.id));
+  saveState(); closeForm(); renderAll(); toast('Se borró a '+p.name);
 };
 
-/* ---------- eventos ---------- */
-document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-day],[data-toggle],[data-edit],[data-del]'); if(!t) return;
-  if(t.dataset.tab){
-    document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b===t));
-    ['asistencia','personas','resumen'].forEach(id => $(id).classList.toggle('hide', id!==t.dataset.tab));
-    renderAll();
-  } else if(t.dataset.day){ cur = t.dataset.day; renderAll(); }
-  else if(t.dataset.toggle){
-    const arr = state.att[cur] = state.att[cur] || [], i = arr.indexOf(t.dataset.toggle);
-    i>=0 ? arr.splice(i,1) : arr.push(t.dataset.toggle);
-    save(); renderAll();
-  } else if(t.dataset.edit){
-    const p = state.people.find(x=>x.id===t.dataset.edit); editId = p.id;
-    $('fName').value=p.name; $('fType').value=p.type; $('fAge').value=p.age??''; $('fGender').value=p.gender||'M'; syncForm();
-    $('formTitle').textContent='✏️ Editando persona'; $('formBox').open=true;
-    document.querySelector('[data-tab="asistencia"]').click(); window.scrollTo(0,0);
-  } else if(t.dataset.del){
-    const p = state.people.find(x=>x.id===t.dataset.del);
-    if(!confirm('¿Borrar a '+p.name+' y todas sus asistencias?')) return;
-    state.people = state.people.filter(x=>x.id!==p.id);
-    Object.keys(state.att).forEach(d => state.att[d] = state.att[d].filter(id=>id!==p.id));
-    save(); renderAll();
-  }
-});
+/* ---------- lista y días ---------- */
+$('list').onclick = e => {
+  const ed = e.target.closest('[data-edit]');
+  if(ed){ e.stopPropagation(); openForm(state.people.find(p=>p.id===ed.dataset.edit)); return; }
+  const row = e.target.closest('[data-toggle]'); if(!row) return;
+  const p = state.people.find(x=>x.id===row.dataset.toggle);
+  const arr = state.att[cur] = state.att[cur] || [], i = arr.indexOf(p.id);
+  if(i>=0){ arr.splice(i,1); toast('Se quitó a '+p.name+' de hoy'); } else { arr.push(p.id); toast('✓ '+p.name+' llegó'); }
+  saveState(); renderCount(); renderList();
+};
+$('changeDay').onclick = () => $('dayChips').classList.toggle('hide');
+$('dayChips').onclick = e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.day; $('dayChips').classList.add('hide'); renderAll(); };
 $('search').oninput = renderList;
 
-/* ---------- exportar / importar ---------- */
-function download(name, text, type){
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text],{type}));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
-}
-const csvCell = v => '"'+String(v).replace(/"/g,'""')+'"';
-$('expCsv').onclick = () => {
-  const head = ['Nombre','Tipo','Edad',...DAYS.map(d=>'Dic '+ +d.slice(8)),'Total novenas'];
-  const lines = personTotals().map(r => [r.p.name,kindLabel(r.p),r.p.age??'',...DAYS.map(d=>r.days.includes(d)?1:0),r.n].map(csvCell).join(','));
-  download('asistencia-novena.csv','\ufeff'+[head.map(csvCell).join(','),...lines].join('\n'),'text/csv;charset=utf-8');
-};
-$('expJson').onclick = () => download('copia-novena-'+todayKey()+'.json', JSON.stringify(state), 'application/json');
-$('impJson').onclick = () => $('file').click();
-$('file').onchange = ev => {
-  const f = ev.target.files[0]; if(!f) return;
-  const r = new FileReader();
-  r.onload = () => { try{
-    const s = JSON.parse(r.result); if(!Array.isArray(s.people) || typeof s.att!=='object') throw 0;
-    if(!confirm('Esto reemplazará los datos actuales de este navegador. ¿Continuar?')) return;
-    state = s; save(); renderAll();
-  }catch(e){ alert('El archivo no es una copia válida.'); } };
-  r.readAsText(f); ev.target.value='';
-};
-$('wipe').onclick = () => {
-  if(!confirm('¿Borrar TODOS los datos de este navegador? No se puede deshacer.')) return;
-  if(!confirm('Última confirmación: se borrarán todas las personas y asistencias.')) return;
-  state = {people:[],att:{}}; save(); renderAll();
-};
-
-syncForm(); renderAll();
+renderAll();
 </script>
 </body>
 </html>

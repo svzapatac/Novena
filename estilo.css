@@ -1,0 +1,29 @@
+:root{--red:#b3122a;--red2:#8e0f22;--green:#1f6b3a;--green2:#2e8b4f;--gold:#e0b84c;--cream:#fff8ec;--ink:#2a2220;--mute:#7a6a64;--line:#ecdcc8;--mint:#e8f5ec}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink);font-size:18px;line-height:1.35}
+header{background:linear-gradient(var(--red),var(--red2));color:#fff;padding:16px 14px 12px;text-align:center}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;font-size:15px;opacity:.95}
+.topnav{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.topnav a{padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.topnav a.on{background:#fff;color:var(--red)}
+.lights{display:flex;justify-content:space-between;padding:0 8px;background:var(--red2);height:20px;overflow:hidden}
+.lights span{width:10px;height:15px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:2px}
+.lights span:nth-child(3n){background:#ffd24a;box-shadow:0 0 8px #ffd24a}
+.lights span:nth-child(3n+1){background:#3ddc84;box-shadow:0 0 8px #3ddc84}
+.lights span:nth-child(3n+2){background:#ff6a6a;box-shadow:0 0 8px #ff6a6a}
+main{max-width:680px;margin:0 auto;padding:14px}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+h2{font-size:20px;margin:0 0 10px;color:var(--red)}
+.big{display:block;width:100%;padding:16px;font-size:19px;font-weight:700;border:0;border-radius:14px;cursor:pointer;font-family:inherit}
+.big.green{background:var(--green);color:#fff}
+.big.red{background:var(--red);color:#fff}
+.big.plain{background:#f1e7d6;color:var(--ink)}
+.big+.big{margin-top:10px}
+.link{background:none;border:0;font:inherit;font-size:16px;padding:10px;cursor:pointer;text-decoration:underline}
+.link.red{color:var(--red)}
+input.text{width:100%;padding:14px;font-size:19px;border:2px solid var(--line);border-radius:12px;font-family:inherit;background:#fff}
+input.text:focus{outline:3px solid #9fd3b2;border-color:var(--green)}
+.hide{display:none!important}
+.hint{font-size:14px;color:var(--mute)}
+.empty{padding:22px;text-align:center;color:var(--mute)}
