@@ -77,11 +77,11 @@
   <div class="card">
     <details class="tools">
       <summary>💾 Descargar y copias de seguridad</summary>
-      <p class="hint">Los datos quedan guardados en el celular donde se registra. Para verlos en otro aparato, descargue la copia allá y restáurela aquí.</p>
+      <p class="hint">Los datos quedan guardados en el celular donde se registra. Para verlos en otro aparato, descargue la copia allá y agréguela aquí (se suman los niños, no se borra nada).</p>
       <div class="btns">
         <button class="big green" id="expCsv">⬇ Tabla para Excel</button>
         <button class="big plain" id="expJson">⬇ Copia de seguridad</button>
-        <button class="big plain" id="impJson">⬆ Restaurar copia</button>
+        <button class="big plain" id="impJson">⬆ Agregar copia o lista</button>
         <button class="big red" id="wipe">🗑 Borrar todo</button>
       </div>
       <input type="file" id="file" accept=".json,application/json" class="hide">
@@ -140,8 +140,23 @@ $('file').onchange = ev => {
   const r = new FileReader();
   r.onload = () => { try{
     const s = JSON.parse(r.result); if(!Array.isArray(s.people) || typeof s.att!=='object') throw 0;
-    if(!confirm('Esto reemplaza los datos que hay ahora en este aparato. ¿Continuar?')) return;
-    state = s; saveState(); last = localStorage.getItem(KEY); render();
+    const byName = new Map(kids().map(p => [norm(p.name), p.id])), used = new Set(state.people.map(p=>p.id));
+    const map = {}, nuevos = [];
+    s.people.forEach(p => {
+      if(p.type === 'adulto') return;
+      const k = norm(p.name);
+      if(byName.has(k)){ map[p.id] = byName.get(k); return; }
+      const id = used.has(p.id) ? 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6) : p.id;
+      used.add(id); map[p.id] = id; byName.set(k,id); nuevos.push({...p, id});
+    });
+    if(!confirm('Se agregarán '+plural(nuevos.length,'niño nuevo','niños nuevos')+' y sus asistencias. No se borra nada de lo que ya hay. ¿Continuar?')) return;
+    state.people.push(...nuevos);
+    DAYS.forEach(d => {
+      const arr = state.att[d] = state.att[d] || [];
+      (s.att[d] || []).forEach(id => { const m = map[id]; if(m && !arr.includes(m)) arr.push(m); });
+    });
+    saveState(); last = localStorage.getItem(KEY); render();
+    alert('Listo: se agregaron '+plural(nuevos.length,'niño nuevo','niños nuevos')+'.');
   }catch(e){ alert('Ese archivo no es una copia válida.'); } };
   r.readAsText(f); ev.target.value = '';
 };
