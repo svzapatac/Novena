@@ -65,33 +65,32 @@
 
   <div class="card count" id="count"></div>
 
-  <button class="big green" id="newBtn" style="margin-bottom:14px">➕ Persona nueva (primera vez)</button>
+  <button class="big green" id="newBtn" style="margin-bottom:14px">➕ Niño o niña nuevo (primera vez)</button>
 
   <input class="text" id="search" placeholder="🔍 Buscar por nombre…" autocomplete="off" style="margin-bottom:12px">
-  <p class="hint" style="margin:0 0 10px">Escriba el nombre. Si ya vino antes, toque su nombre y listo: no hay que volver a poner nada. Si no aparece, toque el botón para registrarla.</p>
+  <p class="hint" style="margin:0 0 10px">Escriba el nombre. Si ya vino antes, toque su nombre y listo: no hay que volver a poner nada. Si no aparece, toque el botón verde para registrarlo.</p>
   <div id="list"></div>
 </main>
 
 <div class="modal hide" id="modal">
   <div class="sheet">
-    <h2 id="mTitle">Persona nueva</h2>
+    <h2 id="mTitle">Niño o niña nuevo</h2>
     <label for="mName">1. Nombre completo</label>
     <input class="text" id="mName" placeholder="Ej: María Pérez" autocomplete="off">
     <div id="mSug"></div>
-    <label>2. ¿Quién es?</label>
+    <label>2. ¿Es niño o niña?</label>
     <div class="choices" id="mKind">
       <button data-kind="M"><span>👦</span>Niño</button>
       <button data-kind="F"><span>👧</span>Niña</button>
-      <button data-kind="A"><span>🧑</span>Adulto</button>
-    </div>
+          </div>
     <div id="ageBox">
-      <label>3. ¿Cuántos años tiene? <span style="font-weight:400;color:var(--mute)">(solo niños)</span></label>
+      <label>3. ¿Cuántos años tiene?</label>
       <div class="ages" id="mAges"></div>
     </div>
     <p class="err" id="mErr"></p>
     <button class="big green" id="mSave">✓ Guardar</button>
     <button class="big plain" id="mCancel">Cancelar</button>
-    <div style="text-align:center"><button class="link red hide" id="mDel">🗑 Borrar a esta persona</button></div>
+    <div style="text-align:center"><button class="link red hide" id="mDel">🗑 Borrar a este niño o niña</button></div>
   </div>
 </div>
 <div id="toast"></div>
@@ -113,32 +112,32 @@ function renderDay(){
 function renderCount(){
   const c = counts(cur);
   $('count').innerHTML = c.total === 0
-    ? '<p><b>Todavía no ha llegado nadie</b></p>'
-    : `<div class="n">${c.total}</div><p>${c.total===1?'persona ha llegado':'personas han llegado'}</p><p class="hint">${plural(c.M,'niño','niños')} · ${plural(c.F,'niña','niñas')} · ${plural(c.A,'adulto','adultos')}</p>`;
+    ? '<p><b>Todavía no ha llegado ningún niño</b></p>'
+    : `<div class="n">${c.total}</div><p>${c.total===1?'niño ha llegado':'niños han llegado'}</p><p class="hint">${plural(c.M,'niño','niños')} · ${plural(c.F,'niña','niñas')}</p>`;
 }
 function renderList(){
   const q = norm($('search').value), a = attOf(cur);
-  const list = state.people.filter(p => !q || norm(p.name).includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
-  const again = q ? `<button class="again" data-newname="1">➕ No es ninguna de estas: registrar “${esc($('search').value.trim())}” como persona nueva</button>` : '';
+  const list = kids().filter(p => !q || norm(p.name).includes(q)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
+  const again = q ? `<button class="again" data-newname="1">➕ No es ninguna de estas: registrar “${esc($('search').value.trim())}” como nuevo(a)</button>` : '';
   $('list').innerHTML = again + (list.length ? list.map(p => `
     <div class="person ${a.has(p.id)?'here':''}" data-toggle="${p.id}">
       <div class="who"><b>${esc(p.name)}</b><small>${kindIcon(p)} ${esc(personSub(p))}</small></div>
       <button class="pen" data-edit="${p.id}" aria-label="Corregir datos">✏️</button>
       <div class="status">${a.has(p.id)?'✓ Llegó':'Marcar'}</div>
     </div>`).join('')
-    : `<div class="empty">${state.people.length ? 'No encontramos ese nombre.' : 'Todavía no hay nadie registrado.<br>Toque “Persona nueva” para empezar.'}</div>`);
+    : `<div class="empty">${state.people.length ? 'No encontramos ese nombre.' : 'Todavía no hay nadie registrado.<br>Toque “Niño o niña nuevo” para empezar.'}</div>`);
 }
 function renderAll(){ renderDay(); renderCount(); renderList(); }
 
 /* ---------- ventana de persona ---------- */
 function renderForm(){
   document.querySelectorAll('#mKind button').forEach(b => b.classList.toggle('sel', b.dataset.kind === form.kind));
-  $('ageBox').classList.toggle('hide', form.kind==='A');
+  
   $('mAges').innerHTML = Array.from({length:18},(_,i)=>`<button data-age="${i}" class="${form.age===i?'sel':''}">${i}</button>`).join('');
 }
 function openForm(p, preset){
   form = {id: p?p.id:null, kind: p?kind(p):null, age: p&&p.age!=null?p.age:null, dupOk:false};
-  $('mTitle').textContent = p ? 'Corregir datos' : 'Persona nueva';
+  $('mTitle').textContent = p ? 'Corregir datos' : 'Niño o niña nuevo';
   $('mName').value = p ? p.name : (preset || '');
   $('mSug').innerHTML = ''; if(!p) showSug();
   $('mErr').textContent = '';
@@ -151,7 +150,7 @@ function openForm(p, preset){
 function showSug(){
   if(form.id){ $('mSug').innerHTML = ''; return; }
   const q = norm($('mName').value);
-  const m = q.length < 2 ? [] : state.people.filter(p => norm(p.name).includes(q)).slice(0,4);
+  const m = q.length < 2 ? [] : kids().filter(p => norm(p.name).includes(q)).slice(0,4);
   const a = attOf(cur);
   $('mSug').innerHTML = m.length ? `<div class="sug"><p>¿Es alguna de estas? Ya está registrada, toque su nombre:</p>` +
     m.map(p => `<button data-pick="${p.id}"><b>${esc(p.name)}</b><small>${kindIcon(p)} ${esc(personSub(p))}${a.has(p.id)?' · ya está marcada hoy':''}</small></button>`).join('') + '</div>' : '';
@@ -167,20 +166,19 @@ function closeForm(){ $('modal').classList.add('hide'); }
 
 $('newBtn').onclick = () => openForm(null);
 $('mCancel').onclick = closeForm;
-$('mKind').onclick = e => { const b = e.target.closest('button'); if(!b) return; form.kind = b.dataset.kind; if(form.kind==='A') form.age = null; $('mErr').textContent=''; renderForm(); };
+$('mKind').onclick = e => { const b = e.target.closest('button'); if(!b) return; form.kind = b.dataset.kind; $('mErr').textContent=''; renderForm(); };
 $('mAges').onclick = e => { const b = e.target.closest('button'); if(!b) return; form.age = +b.dataset.age; $('mErr').textContent=''; renderForm(); };
 $('mSave').onclick = () => {
   const name = $('mName').value.trim().replace(/\s+/g,' ');
   const err = m => { $('mErr').textContent = m; };
   if(!name) return err('Falta escribir el nombre.');
-  if(!form.kind) return err('Falta elegir: niño, niña o adulto.');
-  const isKid = form.kind !== 'A';
-  if(isKid && form.age == null) return err('Falta elegir la edad.');
-  if(!form.id && !form.dupOk && state.people.some(p => norm(p.name) === norm(name))){
+  if(!form.kind) return err('Falta elegir: niño o niña.');
+  if(form.age == null) return err('Falta elegir la edad.');
+  if(!form.id && !form.dupOk && kids().some(p => norm(p.name) === norm(name))){
     form.dupOk = true;
     return err('Ya hay alguien con ese nombre. Si es otra persona, toque Guardar otra vez.');
   }
-  const data = {name, type: isKid?'nino':'adulto', gender: isKid?form.kind:null, age: isKid?form.age:null};
+  const data = {name, type:'nino', gender:form.kind, age:form.age};
   if(form.id){
     Object.assign(state.people.find(p=>p.id===form.id), data);
     toast('✓ Datos corregidos');

@@ -25,6 +25,8 @@ function dayLabel(k, long){
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 const attOf = day => new Set(state.att[day] || []);
+/* Solo se lleva asistencia de niños; si quedó algún adulto de pruebas anteriores, se ignora */
+const kids = () => state.people.filter(p => p.type !== 'adulto');
 const kind = p => p.type === 'adulto' ? 'A' : (p.gender === 'F' ? 'F' : 'M');
 const kindLabel = p => p.type === 'adulto' ? 'Adulto' : (p.gender === 'F' ? 'Niña' : 'Niño');
 const kindIcon = p => p.type === 'adulto' ? '🧑' : (p.gender === 'F' ? '👧' : '👦');
@@ -32,17 +34,17 @@ const AGE_BANDS = ['0-4','5-8','9-12','13-17'];
 const bandOf = a => a<=4 ? '0-4' : a<=8 ? '5-8' : a<=12 ? '9-12' : '13-17';
 
 function counts(day){
-  const a = attOf(day), c = {M:0,F:0,A:0,ages:{}};
-  state.people.forEach(p => {
+  const a = attOf(day), c = {M:0,F:0,ages:{}};
+  kids().forEach(p => {
     if(!a.has(p.id)) return;
     c[kind(p)]++;
     if(p.type==='nino' && p.age!=null){ const b = bandOf(p.age); c.ages[b] = (c.ages[b]||0)+1; }
   });
-  c.total = c.M + c.F + c.A;
+  c.total = c.M + c.F;
   return c;
 }
 function personTotals(){
-  return state.people.map(p => {
+  return kids().map(p => {
     const days = DAYS.filter(d => (state.att[d]||[]).includes(p.id));
     return {p, days, n: days.length};
   }).sort((a,b) => b.n - a.n || a.p.name.localeCompare(b.p.name,'es'));

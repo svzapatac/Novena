@@ -52,7 +52,7 @@
 <main>
   <div class="top3">
     <div><b id="sTotal">0</b><span>asistencias en total</span></div>
-    <div><b id="sPeople">0</b><span>personas distintas</span></div>
+    <div><b id="sPeople">0</b><span>niños distintos</span></div>
     <div><b id="sBest">–</b><span id="sBestL">noche con más gente</span></div>
   </div>
 
@@ -63,13 +63,12 @@
   </div>
 
   <div class="card">
-    <h2>⭐ A cuántas novenas ha venido cada uno</h2>
+    <h2>⭐ A cuántas novenas ha venido cada niño</h2>
     <input class="text" id="search" placeholder="🔍 Buscar por nombre…" autocomplete="off">
     <div class="chips" id="chips">
       <button data-f="all" class="on">Todos</button>
       <button data-f="M">👦 Niños</button>
       <button data-f="F">👧 Niñas</button>
-      <button data-f="A">🧑 Adultos</button>
     </div>
     <div id="people"></div>
     <p class="hint">Los círculos verdes son las noches en que vino (17 al 24). La ⭐ es para quien no ha faltado a ninguna.</p>
@@ -107,14 +106,14 @@ function renderDays(){
   const today = todayKey(), max = Math.max(1, ...DAYS.map(d => counts(d).total));
   $('days').innerHTML = DAYS.map(k => {
     const c = counts(k), a = attOf(k);
-    const who = state.people.filter(p => a.has(p.id)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
+    const who = kids().filter(p => a.has(p.id)).sort((x,y)=>x.name.localeCompare(y.name,'es'));
     const ages = AGE_BANDS.filter(b => c.ages[b]).map(b => `${b} años: ${c.ages[b]}`).join(' · ');
     return `<details class="day ${k===today?'today':''}">
       <summary><span class="dl">${esc(dayLabel(k))}${k===today?'<em>hoy</em>':''}</span><span class="bar"><i style="width:${c.total/max*100}%"></i></span><span class="num">${c.total}</span></summary>
       <div class="dbody">
-        <div class="c3"><span class="M">👦 ${plural(c.M,'niño','niños')}</span><span class="F">👧 ${plural(c.F,'niña','niñas')}</span><span class="A">🧑 ${plural(c.A,'adulto','adultos')}</span></div>
+        <div class="c3"><span class="M">👦 ${plural(c.M,'niño','niños')}</span><span class="F">👧 ${plural(c.F,'niña','niñas')}</span></div>
         ${ages ? `<p class="hint" style="margin:0 0 6px">Edades de los niños → ${esc(ages)}</p>` : ''}
-        ${who.length ? '<ol>'+who.map(p=>`<li>${esc(p.name)} <small class="hint">${esc(personSub(p))}</small></li>`).join('')+'</ol>' : '<p class="hint">Nadie registrado esta noche.</p>'}
+        ${who.length ? '<ol>'+who.map(p=>`<li>${esc(p.name)} <small class="hint">${esc(personSub(p))}</small></li>`).join('')+'</ol>' : '<p class="hint">Ningún niño registrado esta noche.</p>'}
       </div></details>`;
   }).join('');
 }
