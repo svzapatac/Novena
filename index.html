@@ -29,6 +29,7 @@
   .sheet label{display:block;font-weight:800;margin:16px 0 8px;color:var(--red)}
   .sheet h2{margin:0}
   .choices{display:flex;gap:8px}
+  .choices button,.ages button,.daychips button,.sug button{color:var(--ink)}
   .choices button{flex:1;padding:14px 4px;border:3px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
   .choices button span{display:block;font-size:30px}
   .choices button.sel{border-color:var(--green);background:var(--mint);color:var(--green)}
@@ -84,7 +85,7 @@
       <button data-kind="A"><span>🧑</span>Adulto</button>
     </div>
     <div id="ageBox">
-      <label>3. ¿Cuántos años tiene?</label>
+      <label>3. ¿Cuántos años tiene? <span style="font-weight:400;color:var(--mute)">(solo niños)</span></label>
       <div class="ages" id="mAges"></div>
     </div>
     <p class="err" id="mErr"></p>
@@ -132,7 +133,7 @@ function renderAll(){ renderDay(); renderCount(); renderList(); }
 /* ---------- ventana de persona ---------- */
 function renderForm(){
   document.querySelectorAll('#mKind button').forEach(b => b.classList.toggle('sel', b.dataset.kind === form.kind));
-  $('ageBox').classList.toggle('hide', !(form.kind==='M' || form.kind==='F'));
+  $('ageBox').classList.toggle('hide', form.kind==='A');
   $('mAges').innerHTML = Array.from({length:18},(_,i)=>`<button data-age="${i}" class="${form.age===i?'sel':''}">${i}</button>`).join('');
 }
 function openForm(p, preset){
