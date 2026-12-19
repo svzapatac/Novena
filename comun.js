@@ -104,3 +104,6 @@ function importFromHash(){
     return n;
   }catch(e){ return -1; }
 }
+
+/* pide al navegador que no borre los datos guardados por falta de espacio */
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
