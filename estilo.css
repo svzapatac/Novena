@@ -24,6 +24,7 @@ h2{font-size:20px;margin:0 0 10px;color:var(--red)}
 .link.red{color:var(--red)}
 input.text{width:100%;padding:14px;font-size:19px;border:2px solid var(--line);border-radius:12px;font-family:inherit;background:#fff}
 input.text:focus{outline:3px solid #9fd3b2;border-color:var(--green)}
+.sync{font-size:13px;margin-top:6px;opacity:.95}
 .hide{display:none!important}
 .hint{font-size:14px;color:var(--mute)}
 .empty{padding:22px;text-align:center;color:var(--mute)}
