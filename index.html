@@ -50,7 +50,6 @@
 <header>
   <h1>🎄 Novena de Aguinaldos</h1>
   <p>Registro de asistencia</p>
-  <div class="sync" id="syncStatus"></div>
   <div class="topnav"><a class="on" href="index.html">📝 Registrar</a><a href="resultados.html">📊 Resultados</a></div>
 </header>
 <div class="lights"></div>
@@ -159,9 +158,9 @@ function showSug(){
 $('mName').oninput = showSug;
 $('mSug').onclick = e => {
   const b = e.target.closest('[data-pick]'); if(!b) return;
-  const p = state.people.find(x=>x.id===b.dataset.pick);
-  actAtt(cur, p.id, true);
-  closeForm(); $('search').value=''; renderAll(); toast('✓ '+p.name+' llegó');
+  const p = state.people.find(x=>x.id===b.dataset.pick), arr = state.att[cur] = state.att[cur] || [];
+  if(!arr.includes(p.id)) arr.push(p.id);
+  saveState(); closeForm(); $('search').value=''; renderAll(); toast('✓ '+p.name+' llegó');
 };
 function closeForm(){ $('modal').classList.add('hide'); }
 
@@ -181,21 +180,22 @@ $('mSave').onclick = () => {
   }
   const data = {name, type:'nino', gender:form.kind, age:form.age};
   if(form.id){
-    actPerson({id:form.id, ...data});
+    Object.assign(state.people.find(p=>p.id===form.id), data);
     toast('✓ Datos corregidos');
   } else {
-    const id = newId(name);
-    actPerson({id, ...data});
-    actAtt(cur, id, true);
+    const id = 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    state.people.push({id, ...data});
+    (state.att[cur] = state.att[cur] || []).push(id);
     toast('✓ '+name+' quedó registrado(a)');
   }
-  closeForm(); $('search').value=''; renderAll();
+  if(saveState()){ closeForm(); $('search').value=''; renderAll(); }
 };
 $('mDel').onclick = () => {
   const p = state.people.find(x=>x.id===form.id); if(!p) return;
   if(!confirm('¿Seguro que quiere borrar a '+p.name+'? Se borra también su asistencia a todas las novenas.')) return;
-  actDelete(p.id);
-  closeForm(); renderAll(); toast('Se borró a '+p.name);
+  state.people = state.people.filter(x=>x.id!==p.id);
+  Object.keys(state.att).forEach(d => state.att[d] = state.att[d].filter(id=>id!==p.id));
+  saveState(); closeForm(); renderAll(); toast('Se borró a '+p.name);
 };
 
 /* ---------- lista y días ---------- */
@@ -205,20 +205,16 @@ $('list').onclick = e => {
   if(ed){ e.stopPropagation(); openForm(state.people.find(p=>p.id===ed.dataset.edit)); return; }
   const row = e.target.closest('[data-toggle]'); if(!row) return;
   const p = state.people.find(x=>x.id===row.dataset.toggle);
-  const here = attOf(cur).has(p.id);
-  actAtt(cur, p.id, !here);
-  toast(here ? 'Se quitó a '+p.name+' de hoy' : '✓ '+p.name+' llegó');
-  $('search').value=''; renderCount(); renderList();
+  const arr = state.att[cur] = state.att[cur] || [], i = arr.indexOf(p.id);
+  if(i>=0){ arr.splice(i,1); toast('Se quitó a '+p.name+' de hoy'); } else { arr.push(p.id); toast('✓ '+p.name+' llegó'); }
+  saveState(); $('search').value=''; renderCount(); renderList();
 };
 $('changeDay').onclick = () => $('dayChips').classList.toggle('hide');
 $('dayChips').onclick = e => { const b = e.target.closest('button'); if(!b) return; cur = b.dataset.day; $('dayChips').classList.add('hide'); renderAll(); };
 $('search').oninput = renderList;
 
-connectFromHash();
 const cargados = importFromHash();
-onSynced = renderAll;
 renderAll();
-initSync(20000);
 if(cargados !== null) toast(cargados < 0 ? 'No se pudo leer el enlace de carga' : '✓ Lista cargada: '+plural(cargados,'niño nuevo','niños nuevos'));
 </script>
 </body>

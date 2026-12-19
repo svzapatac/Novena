@@ -45,7 +45,6 @@
 <header>
   <h1>🎄 Novena de Aguinaldos</h1>
   <p>Resultados de la asistencia</p>
-  <div class="sync" id="syncStatus"></div>
   <div class="topnav"><a href="index.html">📝 Registrar</a><a class="on" href="resultados.html">📊 Resultados</a></div>
 </header>
 <div class="lights"></div>
@@ -73,13 +72,6 @@
     </div>
     <div id="people"></div>
     <p class="hint">Los círculos verdes son las noches en que vino (17 al 24). La ⭐ es para quien no ha faltado a ninguna.</p>
-  </div>
-
-  <div class="card">
-    <details class="tools" id="connectBox">
-      <summary>☁️ Compartir entre todos los celulares</summary>
-      <div id="connectBody"></div>
-    </details>
   </div>
 
   <div class="card">
@@ -136,25 +128,6 @@ function renderPeople(){
       <div class="dots">${DAYS.map(d => `<i class="${r.days.includes(d)?'on':''}" title="${esc(dayLabel(d))}">${+d.slice(8)}</i>`).join('')}</div>
     </div>`).join('') : '<div class="empty">No hay personas para mostrar.</div>';
 }
-function renderConnect(){
-  if(syncCfg){
-    $('connectBody').innerHTML = `<p>✅ <b>Este celular está conectado.</b> Todo lo que se registre se guarda en la hoja de Google y lo ven todos los celulares conectados.</p>
-      <p class="hint">Para conectar otro celular, envíele este enlace y que lo abra en su navegador (solo una vez):</p>
-      <div class="btns"><button class="big green" id="copyLink">📋 Copiar enlace para otros celulares</button><button class="big plain" id="discBtn">Desconectar este celular</button></div>`;
-    $('copyLink').onclick = async () => { const l = connectLink(); try{ await navigator.clipboard.writeText(l); alert('Enlace copiado. Péguelo en WhatsApp para enviarlo. No lo comparta fuera del grupo.'); }catch(e){ prompt('Copie este enlace:', l); } };
-    $('discBtn').onclick = () => { if(confirm('¿Desconectar este celular? Seguirá teniendo sus datos, pero ya no se sincronizará.')){ disconnectSync(); renderConnect(); } };
-  } else {
-    $('connectBody').innerHTML = `<p class="hint">Pegue aquí la dirección que le dio Google al publicar la hoja y el PIN que eligió. Solo se hace una vez.</p>
-      <input class="text" id="cUrl" placeholder="Dirección (https://script.google.com/…)" autocomplete="off" style="margin-bottom:8px">
-      <input class="text" id="cPin" placeholder="PIN" autocomplete="off" style="margin-bottom:10px">
-      <button class="big green" id="cGo">☁️ Conectar</button>`;
-    $('cGo').onclick = () => {
-      const u = $('cUrl').value.trim(), p = $('cPin').value.trim();
-      if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u) || !p){ alert('Falta la dirección completa (termina en /exec) o el PIN.'); return; }
-      connectSync(u, p); renderConnect();
-    };
-  }
-}
 function render(){ renderTop(); renderDays(); renderPeople(); }
 
 $('chips').onclick = e => { const b = e.target.closest('button'); if(!b) return; filter = b.dataset.f; document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on', x===b)); renderPeople(); };
@@ -178,17 +151,14 @@ $('file').onchange = ev => {
 $('wipe').onclick = () => {
   if(!confirm('¿Borrar TODO el registro de este aparato? No se puede deshacer.')) return;
   if(!confirm('Última pregunta: se borrarán todas las personas y asistencias. ¿Seguro?')) return;
-  actWipe(); last = localStorage.getItem(KEY); render();
+  state = {people:[],att:{}}; saveState(); last = localStorage.getItem(KEY); render();
 };
 
 /* se actualiza solo si alguien registra desde otra pestaña del mismo aparato */
 let last = localStorage.getItem(KEY);
 setInterval(() => { try{ const now = localStorage.getItem(KEY); if(now !== last){ last = now; state = loadState(); render(); } }catch(e){} }, 2000);
 
-onSynced = () => { last = localStorage.getItem(KEY); render(); };
-renderConnect();
 render();
-initSync(15000);
 </script>
 </body>
 </html>
