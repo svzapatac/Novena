@@ -79,6 +79,10 @@
       <summary>💾 Descargar y copias de seguridad</summary>
       <p class="hint">Los datos quedan guardados en el celular donde se registra. Para verlos en otro aparato, descargue la copia allá y agréguela aquí (se suman los niños, no se borra nada).</p>
       <div class="btns">
+        <button class="big red" id="shareBtn" style="flex-basis:100%">🔗 Copiar enlace con todos los registros</button>
+      </div>
+      <p class="hint">Ese enlace carga en otro celular todos los niños y sus asistencias tal como están ahora. No se actualiza solo: si siguen registrando, hay que copiar uno nuevo.</p>
+      <div class="btns">
         <button class="big green" id="expCsv">⬇ Tabla para Excel</button>
         <button class="big plain" id="expJson">⬇ Copia de seguridad</button>
         <button class="big plain" id="impJson">⬆ Agregar copia o lista</button>
@@ -132,6 +136,11 @@ function render(){ renderTop(); renderDays(); renderPeople(); }
 
 $('chips').onclick = e => { const b = e.target.closest('button'); if(!b) return; filter = b.dataset.f; document.querySelectorAll('#chips button').forEach(x=>x.classList.toggle('on', x===b)); renderPeople(); };
 $('search').oninput = renderPeople;
+$('shareBtn').onclick = async () => {
+  const l = shareLink();
+  try{ await navigator.clipboard.writeText(l); alert('Enlace copiado. Péguelo en WhatsApp. Lleva los nombres de los niños: no lo comparta fuera del grupo.'); }
+  catch(e){ prompt('Copie este enlace:', l); }
+};
 $('expCsv').onclick = exportCsv;
 $('expJson').onclick = exportJson;
 $('impJson').onclick = () => $('file').click();

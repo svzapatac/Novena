@@ -99,7 +99,9 @@ function importFromHash(){
     const bytes = Uint8Array.from(atob(b), ch => ch.charCodeAt(0));
     const o = JSON.parse(new TextDecoder().decode(bytes));
     const people = o.p.map((x,i) => ({id:'c'+Date.now().toString(36)+i, name:x[0], type:'nino', age:x[1], gender:x[2]}));
-    const att = {[o.d]: people.map(p=>p.id)};
+    const att = {};
+    if(o.d) att[o.d] = people.map(p=>p.id);
+    if(o.a) Object.keys(o.a).forEach(day => att[day] = o.a[day].map(i => people[i].id));   // a: asistencia por día, por posición en la lista
     if(o.x) Object.keys(o.x).forEach(day => att[day] = o.x[day].map(i => people[i].id));   // x: otros días, por posición en la lista
     const n = mergeData({people, att}, true);
     history.replaceState(null, '', location.pathname + location.search);
@@ -109,3 +111,15 @@ function importFromHash(){
 
 /* pide al navegador que no borre los datos guardados por falta de espacio */
 try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+/* Enlace con TODOS los datos de este celular (niños y asistencia de todos los días) para que otro celular los cargue */
+function shareLink(){
+  const list = kids(), pos = {}; list.forEach((p,i) => pos[p.id] = i);
+  const a = {};
+  DAYS.forEach(d => { const ix = (state.att[d]||[]).filter(id => id in pos).map(id => pos[id]); if(ix.length) a[d] = ix; });
+  const o = {p: list.map(p => [p.name, p.age, p.gender]), a};
+  const t = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html#cargar=' + t;
+}
+/* si abren un enlace de carga con la página ya abierta, se recarga para aplicarlo */
+window.addEventListener('hashchange', () => { if(/^#cargar=/.test(location.hash)) location.reload(); });
