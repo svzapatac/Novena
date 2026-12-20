@@ -99,7 +99,9 @@ function importFromHash(){
     const bytes = Uint8Array.from(atob(b), ch => ch.charCodeAt(0));
     const o = JSON.parse(new TextDecoder().decode(bytes));
     const people = o.p.map((x,i) => ({id:'c'+Date.now().toString(36)+i, name:x[0], type:'nino', age:x[1], gender:x[2]}));
-    const n = mergeData({people, att:{[o.d]: people.map(p=>p.id)}}, true);
+    const att = {[o.d]: people.map(p=>p.id)};
+    if(o.x) Object.keys(o.x).forEach(day => att[day] = o.x[day].map(i => people[i].id));   // x: otros días, por posición en la lista
+    const n = mergeData({people, att}, true);
     history.replaceState(null, '', location.pathname + location.search);
     return n;
   }catch(e){ return -1; }
