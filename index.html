@@ -100,9 +100,9 @@
 let cur = DAYS.includes(todayKey()) ? todayKey() : DAYS[0];
 let form = {id:null, kind:null, age:null, dupOk:false};
 
-function toast(msg){
+function toast(msg, ms){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 2200);
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), ms || 2200);
 }
 
 function renderDay(){
@@ -215,7 +215,7 @@ $('search').oninput = renderList;
 
 const cargados = importFromHash();
 renderAll();
-if(cargados !== null) toast(cargados < 0 ? 'No se pudo leer el enlace de carga' : '✓ Lista cargada: '+plural(cargados,'niño nuevo','niños nuevos'));
+if(cargados !== null) toast(cargados < 0 ? 'No se pudo leer el enlace. Pida uno nuevo.' : '✓ Listo, ya puede registrar. Todo queda guardado en este celular.', 6000);
 </script>
 </body>
 </html>

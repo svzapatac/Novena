@@ -160,6 +160,7 @@ $('file').onchange = ev => {
 $('wipe').onclick = () => {
   if(!confirm('¿Borrar TODO el registro de este aparato? No se puede deshacer.')) return;
   if(!confirm('Última pregunta: se borrarán todas las personas y asistencias. ¿Seguro?')) return;
+  localStorage.removeItem(APPLIED_KEY);
   state = {people:[],att:{}}; saveState(); last = localStorage.getItem(KEY); render();
 };
 

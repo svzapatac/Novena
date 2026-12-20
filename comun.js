@@ -92,8 +92,14 @@ function mergeData(s, apply){
   return nuevos.length;
 }
 /* Enlace de carga: ...#cargar=<base64url de {d:"2026-12-17",p:[[nombre,edad,"M"|"F"],...]}> */
+const APPLIED_KEY = 'novena-enlaces-aplicados';
 function importFromHash(){
   const m = location.hash.match(/^#cargar=([\w-]+)$/); if(!m) return null;
+  /* Si este celular ya cargó este mismo enlace, no se vuelve a aplicar (así no se deshace lo que ya registraron) */
+  let h = 5381; for(const ch of m[1]) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+  const tok = m[1].length + ':' + h;
+  let done = []; try{ done = JSON.parse(localStorage.getItem(APPLIED_KEY)) || []; }catch(e){}
+  if(done.includes(tok) && state.people.length > 0){ history.replaceState(null, '', location.pathname + location.search); return null; }
   try{
     let b = m[1].replace(/-/g,'+').replace(/_/g,'/'); while(b.length % 4) b += '=';
     const bytes = Uint8Array.from(atob(b), ch => ch.charCodeAt(0));
@@ -105,6 +111,7 @@ function importFromHash(){
     if(o.x) Object.keys(o.x).forEach(day => att[day] = o.x[day].map(i => people[i].id));   // x: otros días, por posición en la lista
     const n = mergeData({people, att}, true);
     history.replaceState(null, '', location.pathname + location.search);
+    try{ localStorage.setItem(APPLIED_KEY, JSON.stringify(done.concat(tok).slice(-20))); }catch(e){}
     return n;
   }catch(e){ return -1; }
 }
